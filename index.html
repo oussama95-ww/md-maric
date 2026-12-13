@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD MARIC — Rénovation Intérieure Extérieure | Portes, Fenêtres, Peinture, Parquet & Dépannage</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brandBlue: '#0095D9',
+                        brandBlueDark: '#0073A8',
+                        brandGreen: '#8CC63F',
+                        brandRed: '#E30613',
+                        brandSlate: '#0F172A',
+                    }
+                }
+            }
+        };
+
+        window.handleImageError = function(imgEl) {
+            if (imgEl && imgEl.dataset.fallbackApplied !== '1') {
+                imgEl.dataset.fallbackApplied = '1';
+                imgEl.src = 'https://placehold.co/800x500/0F172A/FFFFFF?text=MD+MARIC+BTP';
+            }
+        };
+    </script>
+    <style>
+        .edit-control {
+            display: none;
+        }
+        body.admin-edit-active .edit-control {
+            display: inline-flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        @media print {
+            body > :not(#invoices-modal),
+            #invoices-modal > div > :first-child,
+            #invoice-editor-panel > :first-child {
+                display: none !important;
+            }
+            #invoices-modal,
+            #invoice-editor-panel,
+            #invoice-editor-panel > :last-child {
+                position: static !important;
+                display: block !important;
+                overflow: visible !important;
+                max-height: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+            }
+            #invoice-print-sheet {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                padding: 16px !important;
+                box-shadow: none !important;
+                border: none !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-[#0095D9] selection:text-white">
+
+    <template id="md-maric-svg-template">
+        <svg class="h-12 w-auto select-none" viewBox="0 0 430 130" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MD MARIC Rénovation Intérieure Extérieure">
+            <text x="12" y="70" fill="#0095D9" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="600" letter-spacing="2">MD MARIC</text>
+            <text x="14" y="92" fill="#475569" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.4">RÉNOVATION INTÉRIEURE EXTÉRIEURE</text>
+            <path d="M242 42 C 285 22, 345 22, 385 42 C 345 29, 285 29, 242 42 Z" fill="#E30613"/>
+            <path d="M256 26 C 302 18, 355 34, 392 66 C 352 40, 302 25, 256 26 Z" fill="#8CC63F"/>
+            <path d="M242 94 C 285 114, 345 114, 385 94 C 345 107, 285 107, 242 94 Z" fill="#E30613"/>
+            <path d="M256 110 C 302 118, 355 102, 392 70 C 352 96, 302 111, 256 110 Z" fill="#8CC63F"/>
+            <path d="M304 12 C 356 28, 388 64, 398 96 C 382 64, 350 32, 304 12 Z" fill="#0095D9"/>
+            <path d="M304 124 C 356 108, 388 72, 398 40 C 382 72, 350 104, 304 124 Z" fill="#0095D9"/>
+        </svg>
+    </template>
+
+    <div id="admin-toolbar" class="hidden sticky top-0 z-50 bg-slate-950 text-white px-4 py-2.5 border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <span class="inline-flex items-center gap-1.5 bg-[#8CC63F] text-slate-950 px-2.5 py-1 rounded-full font-extrabold">
+                    <span class="w-2 h-2 rounded-full bg-slate-950"></span>
+                    ESPACE PRO ACTIF
+                </span>
+                <span class="hidden md:inline text-slate-300">Cliquez sur les boutons d'édition pour modifier vos photos, textes et services.</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openInvoicesModal()" class="bg-[#8CC63F] hover:bg-lime-400 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-extrabold transition shadow cursor-pointer">
+                    Factures (<span id="admin-invoices-count">0</span>)
+                </button>
+                <button type="button" onclick="openQuotesModal()" class="bg-[#0095D9] hover:bg-[#0073A8] text-white px-3 py-1.5 rounded-xl text-xs font-bold transition shadow cursor-pointer">
+                    Devis reçus (<span id="admin-quotes-count">0</span>)
+                </button>
+                <button type="button" onclick="openServiceModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                    + Ajouter un service
+                </button>
+                <button type="button" onclick="openContactModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Infos & SIREN
+                </button>
+                <button type="button" onclick="openLogoPicker()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Logo
+                </button>
+                <button type="button" onclick="openResetConfirmModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">
+                    Réinitialiser
+                </button>
+                <button type="button" onclick="logoutAdmin()" class="bg-[#E30613] hover:bg-red-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition shadow cursor-pointer">
+                    Déconnexion
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-4">
+                <span id="topbar-address">7 rue de Trétaigne, 75018 Paris</span>
+                <a id="topbar-email-link" href="mailto:maricdalibor0518@gmail.com" class="hidden sm:inline hover:text-white transition">
+                    <span id="topbar-email">maricdalibor0518@gmail.com</span>
+                </a>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="hidden md:inline text-[#8CC63F] font-semibold">
+                    Fabrication Portes & Fenêtres PVC/Alu : livraison 2 semaines
+                </span>
+                <a id="topbar-phone-link" href="tel:+33746213534" class="font-bold text-white hover:text-[#0095D9] transition">
+                    <span id="topbar-phone">+33 7 46 21 35 34</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-3">
+                <a href="#accueil" id="brand-logo-container" class="flex items-center shrink-0"></a>
+
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700">
+                    <a href="#accueil" class="hover:text-[#0095D9] transition">Accueil</a>
+                    <a href="#sur-mesure" class="hover:text-[#0095D9] transition flex items-center gap-1.5">
+                        <span>Fabrication PVC & Alu (2 sem.)</span>
+                        <span class="w-2 h-2 rounded-full bg-[#8CC63F]"></span>
+                    </a>
+                    <a href="#prestations" class="hover:text-[#0095D9] transition">Prestations</a>
+                    <a href="#realisations" class="hover:text-[#0095D9] transition">Réalisations</a>
+                    <a href="#contact" class="hover:text-[#0095D9] transition">Contact</a>
+                </nav>
+
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <button type="button" onclick="handleProAccessClick()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+                        <span id="pro-access-btn-label">Espace Pro</span>
+                    </button>
+                    <a href="#devis" class="bg-[#0095D9] hover:bg-[#0073A8] text-white px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition shadow-md cursor-pointer">
+                        Demander un devis
+                    </a>
+                    <button type="button" onclick="toggleMobileMenu()" aria-label="Ouvrir le menu" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-lg">
+            <a href="#accueil" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100">Accueil</a>
+            <a href="#sur-mesure" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[#0095D9] hover:bg-slate-100">Fabrication Portes & Fenêtres PVC/Alu (2 sem.)</a>
+            <a href="#prestations" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100">Prestations</a>
+            <a href="#realisations" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100">Réalisations</a>
+            <a href="#contact" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100">Contact</a>
+            <a href="#devis" onclick="closeMobileMenu()" class="block px-3 py-2.5 rounded-xl text-sm font-bold text-white bg-[#0095D9] text-center">Demander un devis gratuit</a>
+        </div>
+    </header>
+
+    <section id="accueil" class="relative min-h-[540px] sm:min-h-[600px] flex items-center overflow-hidden bg-slate-950 text-white">
+        <img id="hero-bg-image" alt="Travaux de rénovation et fabrication de menuiseries MD MARIC" class="absolute inset-0 w-full h-full object-cover object-center opacity-40" onerror="handleImageError(this)">
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/50"></div>
+
+        <button type="button" onclick="openImagePicker('hero', null)" class="edit-control absolute top-5 right-5 z-20 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-lg cursor-pointer">
+            Changer la photo d'accueil
+        </button>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 w-full">
+            <div class="max-w-3xl space-y-5">
+                <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 border border-white/15 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-sky-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#8CC63F]"></span>
+                    <span id="hero-badge-text"></span>
+                    <button type="button" onclick="editTextField('heroBadge', 'Badge supérieur')" class="edit-control bg-amber-400 text-slate-950 px-2 py-0.5 rounded-md text-[11px] font-extrabold cursor-pointer">Modifier</button>
+                </div>
+
+                <div class="flex flex-wrap items-start gap-3">
+                    <h1 id="hero-title-text" class="text-3xl sm:text-5xl lg:text-[3.25rem] font-black leading-tight tracking-tight"></h1>
+                    <button type="button" onclick="editTextField('heroTitle', 'Grand titre principal')" class="edit-control bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 cursor-pointer">Modifier</button>
+                </div>
+
+                <div class="flex flex-wrap items-start gap-3">
+                    <p id="hero-subtitle-text" class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl"></p>
+                    <button type="button" onclick="editTextField('heroSubtitle', 'Texte de présentation')" class="edit-control bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0 cursor-pointer">Modifier</button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+                    <a href="#devis" class="bg-[#0095D9] hover:bg-[#0073A8] text-white font-extrabold px-7 py-4 rounded-xl text-sm sm:text-base transition shadow-xl text-center">
+                        Demander un devis gratuit
+                    </a>
+                    <a id="hero-phone-cta" href="tel:+33746213534" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold px-7 py-4 rounded-xl text-sm sm:text-base transition text-center">
+                        Appeler : <span id="hero-phone-label">+33 7 46 21 35 34</span>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/15 text-xs sm:text-sm text-slate-200">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#8CC63F] shrink-0"></span>
+                        <span>Portes & fenêtres PVC/Alu sur mesure (2 sem.)</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#0095D9] shrink-0"></span>
+                        <span>Montage, démontage, peinture & parquet</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#E30613] shrink-0"></span>
+                        <span>Dépannage & ouverture de porte rapide</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sur-mesure" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+        <div class="bg-white rounded-2xl shadow-xl border-l-8 border-[#0095D9] p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-4xl">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="bg-[#8CC63F]/20 text-emerald-900 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                        Fabrication PVC & Aluminium
+                    </span>
+                    <span class="bg-[#0095D9] text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                        Fabrication & Livraison : 2 Semaines
+                    </span>
+                    <button type="button" onclick="editTextField('customBannerText', 'Texte sur-mesure 2 semaines')" class="edit-control bg-amber-400 text-slate-950 px-2 py-0.5 rounded text-xs font-extrabold cursor-pointer">
+                        Modifier
+                    </button>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                    Portes et Fenêtres sur commande en PVC et Aluminium — Livraison en 2 semaines
+                </h2>
+                <p id="custom-banner-text" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+            <button type="button" onclick="selectServiceInQuote('Fabrication sur mesure de portes et fenêtres en PVC et en Aluminium')" class="w-full lg:w-auto shrink-0 bg-slate-900 hover:bg-[#0095D9] text-white font-bold px-6 py-3.5 rounded-xl text-sm transition shadow-md cursor-pointer">
+                Commander sur mesure
+            </button>
+        </div>
+    </section>
+
+    <section id="prestations" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-widest text-[#0095D9]">Nos prestations BTP & menuiserie</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-1">Des solutions complètes et durables</h2>
+                <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+                    Fabrication sur mesure de portes et fenêtres en PVC et en Aluminium (notamment portes d'entrée, délai 2 semaines), montage et démontage, peinture intérieure et extérieure, ouverture de portes, parquet et dépannage BTP.
+                </p>
+            </div>
+            <button type="button" onclick="openServiceModal()" class="edit-control bg-[#8CC63F] hover:bg-lime-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow cursor-pointer shrink-0">
+                + Ajouter une prestation
+            </button>
+        </div>
+
+        <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    </section>
+
+    <section id="realisations" class="py-16 bg-slate-100 border-y border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-[#8CC63F]">Aperçu de nos chantiers</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mt-1">Nos réalisations</h2>
+                    <p class="text-slate-600 mt-1.5 text-sm sm:text-base">
+                        Chaque photo et sa description peuvent être modifiées facilement depuis votre Espace Pro.
+                    </p>
+                </div>
+                <button type="button" onclick="openGalleryModal()" class="edit-control bg-[#0095D9] hover:bg-[#0073A8] text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow cursor-pointer shrink-0">
+                    + Ajouter une réalisation
+                </button>
+            </div>
+
+            <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+
+    <section id="devis" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <div class="lg:col-span-5 bg-slate-900 text-white p-8 sm:p-10 flex flex-col justify-between space-y-8">
+                <div class="space-y-4">
+                    <span class="inline-block bg-[#0095D9]/20 text-sky-300 border border-sky-400/30 text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
+                        Devis en ligne gratuit
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-black leading-tight">Demandez votre chiffrage ou commande sur mesure</h2>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Précisez votre besoin (fabrication de portes ou fenêtres PVC/Aluminium sous 2 semaines, montage et démontage, peinture, ouverture de porte, parquet ou dépannage BTP).
+                    </p>
+                </div>
+
+                <div class="space-y-4 text-sm">
+                    <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/70">
+                        <p class="font-bold text-white">Portes & Fenêtres sur commande</p>
+                        <p class="text-slate-300 text-xs mt-1">Fabrication sur mesure PVC & Aluminium (dont portes d'entrée) : livraison en 2 semaines.</p>
+                    </div>
+                    <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700/70">
+                        <p class="font-bold text-white">MD MARIC — SIREN <span id="quote-siren-label">933 964 595</span></p>
+                        <p class="text-slate-300 text-xs mt-1" id="quote-address-label">7 rue de Trétaigne, 75018 Paris</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 p-8 sm:p-10">
+                <form id="quote-form" onsubmit="submitQuoteRequest(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="quote-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nom complet *</label>
+                            <input id="quote-name" type="text" required placeholder="Ex. : Jean Dupont" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-[#0095D9] focus:ring-2 focus:ring-[#0095D9]/20 outline-none">
+                        </div>
+                        <div>
+                            <label for="quote-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Téléphone *</label>
+                            <input id="quote-phone" type="tel" required placeholder="06 12 34 56 78" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-[#0095D9] focus:ring-2 focus:ring-[#0095D9]/20 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="quote-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Adresse e-mail</label>
+                            <input id="quote-email" type="email" placeholder="client@exemple.fr" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-[#0095D9] focus:ring-2 focus:ring-[#0095D9]/20 outline-none">
+                        </div>
+                        <div>
+                            <label for="quote-city" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Ville / Code postal *</label>
+                            <input id="quote-city" type="text" required placeholder="75018 Paris" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-[#0095D9] focus:ring-2 focus:ring-[#0095D9]/20 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="quote-service" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Prestation souhaitée *</label>
+                            <select id="quote-service" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 bg-white focus:border-[#0095D9] outline-none"></select>
+                        </div>
+                        <div>
+                            <label for="quote-urgency" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Niveau d'urgence</label>
+                            <select id="quote-urgency" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-medium text-slate-900 bg-white focus:border-[#0095D9] outline-none">
+                                <option value="Standard / Projet">Standard / Projet (fabrication 2 sem. ou travaux)</option>
+                                <option value="Urgent / Dépannage">Urgent / Dépannage (porte claquée, panne, urgence)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="quote-details" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Détails des travaux ou dimensions *</label>
+                        <textarea id="quote-details" rows="4" required placeholder="Ex. : Porte d'entrée sur mesure en aluminium ou fenêtre PVC, pose/dépose, surface en m², peinture, ouverture de porte, parquet..." class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-[#0095D9] focus:ring-2 focus:ring-[#0095D9]/20 outline-none"></textarea>
+                    </div>
+
+                    <div id="quote-confirmation-box" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-sm text-emerald-900 font-medium"></div>
+
+                    <button type="submit" class="w-full bg-[#0095D9] hover:bg-[#0073A8] text-white font-extrabold py-4 px-6 rounded-xl text-sm sm:text-base transition shadow-lg cursor-pointer">
+                        Envoyer ma demande de devis
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="bg-slate-950 text-slate-300 pt-14 pb-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-slate-800">
+                <div class="space-y-4">
+                    <div id="footer-logo-container" class="bg-white inline-block p-2.5 rounded-xl shadow"></div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Entreprise de BTP et rénovation intérieure & extérieure : fabrication sur mesure de portes et fenêtres PVC & Aluminium (livraison 2 semaines), montage et démontage, peinture, ouverture de portes, parquet et dépannage.
+                    </p>
+                    <p class="text-xs font-mono text-slate-200 bg-slate-900 border border-slate-800 inline-block px-3 py-1.5 rounded-lg">
+                        SIREN : <span id="footer-siren">933 964 595</span>
+                    </p>
+                </div>
+
+                <div class="space-y-2.5 text-sm">
+                    <h3 class="text-white font-extrabold uppercase tracking-wider text-xs mb-3">Coordonnées</h3>
+                    <p><strong class="text-white">Adresse :</strong> <span id="footer-address">7 rue de Trétaigne, 75018 Paris</span></p>
+                    <p><strong class="text-white">Téléphone :</strong> <a id="footer-phone-link" href="tel:+33746213534" class="text-[#0095D9] hover:underline font-semibold"><span id="footer-phone">+33 7 46 21 35 34</span></a></p>
+                    <p><strong class="text-white">E-mail :</strong> <a id="footer-email-link" href="mailto:maricdalibor0518@gmail.com" class="text-[#0095D9] hover:underline"><span id="footer-email">maricdalibor0518@gmail.com</span></a></p>
+                    <p><strong class="text-white">Zone :</strong> <span id="footer-zone">Paris (75018) et Île-de-France</span></p>
+                    <button type="button" onclick="openContactModal()" class="edit-control mt-2 bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer">
+                        Modifier coordonnées & SIREN
+                    </button>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                    <h3 class="text-white font-extrabold uppercase tracking-wider text-xs mb-3">Prestations principales</h3>
+                    <ul class="space-y-1.5 text-slate-400 text-xs sm:text-sm">
+                        <li>• Fabrication portes & fenêtres PVC/Alu (2 semaines)</li>
+                        <li>• Montage et démontage de portes et fenêtres</li>
+                        <li>• Peinture intérieure et extérieure</li>
+                        <li>• Ouverture de portes claquées ou fermées à clé</li>
+                        <li>• Pose & rénovation de parquet • Dépannage BTP</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                <p>&copy; <span id="copyright-year"></span> MD MARIC — Rénovation Intérieure Extérieure • SIREN : <span id="copyright-siren">933 964 595</span></p>
+                <button type="button" onclick="handleProAccessClick()" class="text-slate-400 hover:text-white underline cursor-pointer">
+                    Accès Espace Pro
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <div id="login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-fade space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0095D9]">Accès sécurisé</span>
+                    <h3 class="text-xl font-black text-slate-900">Espace Pro — MD MARIC</h3>
+                </div>
+                <button type="button" onclick="closeModal('login-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+
+            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label for="admin-login-id" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Identifiant</label>
+                    <input id="admin-login-id" type="text" required autocomplete="username" placeholder="Identifiant pro" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+                </div>
+                <div>
+                    <label for="admin-login-code" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Code d'accès</label>
+                    <input id="admin-login-code" type="password" required autocomplete="current-password" placeholder="Code d'accès" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+                </div>
+
+                <p id="login-error-msg" class="hidden text-xs font-bold text-[#E30613] bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                    Identifiant ou code incorrect. Veuillez réessayer.
+                </p>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('login-modal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-extrabold bg-[#0095D9] hover:bg-[#0073A8] text-white shadow cursor-pointer">Se connecter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="text-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4">
+            <h3 id="text-edit-title" class="text-lg font-black text-slate-900">Modifier le texte</h3>
+            <label for="text-edit-input" class="sr-only">Contenu du texte</label>
+            <textarea id="text-edit-input" rows="4" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-900 focus:border-[#0095D9] outline-none"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal('text-edit-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                <button type="button" onclick="saveEditedText()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0095D9] hover:bg-[#0073A8] text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-picker-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="image-picker-title" class="text-lg font-black text-slate-900">Changer l'image</h3>
+                <button type="button" onclick="closeModal('image-picker-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+
+            <div>
+                <label for="image-file-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Choisir une photo depuis votre appareil</label>
+                <input id="image-file-input" type="file" accept="image/*" onchange="handleLocalImageFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0095D9] file:text-white hover:file:bg-[#0073A8] cursor-pointer">
+            </div>
+
+            <div>
+                <label for="image-url-input" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Ou coller un lien URL d'image</label>
+                <input id="image-url-input" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+            </div>
+
+            <div id="image-reset-logo-wrap" class="hidden">
+                <button type="button" onclick="resetToDefaultLogoSvg()" class="text-xs font-bold text-[#0095D9] hover:underline cursor-pointer">
+                    Revenir au logo SVG officiel MD MARIC
+                </button>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('image-picker-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                <button type="button" onclick="applyImageUrl()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0095D9] hover:bg-[#0073A8] text-white cursor-pointer">Appliquer l'image</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="service-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4 my-auto">
+            <h3 id="service-modal-heading" class="text-lg font-black text-slate-900">Prestation</h3>
+            <input type="hidden" id="service-edit-id">
+
+            <div>
+                <label for="service-edit-title" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Titre de la prestation *</label>
+                <input id="service-edit-title" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="service-edit-badge" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Badge / Mention</label>
+                    <input id="service-edit-badge" type="text" placeholder="Ex. : Livraison 2 semaines" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+                </div>
+                <div>
+                    <label for="service-edit-image" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">URL photo</label>
+                    <input id="service-edit-image" type="url" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label for="service-edit-desc" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Description *</label>
+                <textarea id="service-edit-desc" rows="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('service-edit-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                <button type="button" onclick="saveServiceItem()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0095D9] hover:bg-[#0073A8] text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gallery-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="gallery-modal-heading" class="text-lg font-black text-slate-900">Réalisation</h3>
+                <button type="button" onclick="closeModal('gallery-edit-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+            <input type="hidden" id="gallery-edit-id">
+
+            <div>
+                <label for="gallery-edit-file" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Choisir une photo depuis votre appareil</label>
+                <input id="gallery-edit-file" type="file" accept="image/*" onchange="handleGalleryModalFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0095D9] file:text-white hover:file:bg-[#0073A8] cursor-pointer">
+            </div>
+
+            <div>
+                <label for="gallery-edit-url" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Ou lien URL de la photo</label>
+                <input id="gallery-edit-url" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none">
+            </div>
+
+            <div>
+                <label for="gallery-edit-caption" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Description de la réalisation *</label>
+                <textarea id="gallery-edit-caption" rows="3" required placeholder="Ex. : Pose d'une porte d'entrée sur mesure en aluminium et fenêtres PVC à Paris 18e..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0095D9] outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('gallery-edit-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                <button type="button" onclick="saveGalleryItem()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0095D9] hover:bg-[#0073A8] text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="contact-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4">
+            <h3 class="text-lg font-black text-slate-900">Coordonnées & SIREN</h3>
+            <div class="space-y-3">
+                <div>
+                    <label for="contact-edit-address" class="block text-xs font-bold text-slate-700 mb-1">Adresse</label>
+                    <input id="contact-edit-address" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="contact-edit-phone" class="block text-xs font-bold text-slate-700 mb-1">Téléphone</label>
+                        <input id="contact-edit-phone" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="contact-edit-email" class="block text-xs font-bold text-slate-700 mb-1">E-mail</label>
+                        <input id="contact-edit-email" type="email" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="contact-edit-zone" class="block text-xs font-bold text-slate-700 mb-1">Zone d'intervention</label>
+                        <input id="contact-edit-zone" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="contact-edit-siren" class="block text-xs font-bold text-slate-700 mb-1">Numéro SIREN</label>
+                        <input id="contact-edit-siren" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('contact-edit-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                <button type="button" onclick="saveContactInfo()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0095D9] hover:bg-[#0073A8] text-white cursor-pointer">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="quotes-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4 my-auto max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-black text-slate-900">Demandes de devis reçues</h3>
+                <button type="button" onclick="closeModal('quotes-modal')" class="text-slate-400 hover:text-slate-700 text-xl font-bold px-2 cursor-pointer">&times;</button>
+            </div>
+            <div id="quotes-list-container" class="overflow-y-auto space-y-3 flex-1 pr-1"></div>
+        </div>
+    </div>
+
+    <div id="invoices-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-7xl w-full shadow-2xl border border-slate-200 my-auto max-h-[95vh] flex flex-col overflow-hidden animate-fade">
+            <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 shrink-0">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black">Facturation Professionnelle — MD MARIC</h3>
+                    <p class="text-xs text-slate-400">Créez, sauvegardez et imprimez/exportez vos factures en PDF aux couleurs de MD MARIC</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="tab-invoice-editor" onclick="switchInvoiceView('editor')" class="bg-[#0095D9] text-white px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                        Éditeur de facture
+                    </button>
+                    <button type="button" id="tab-invoice-history" onclick="switchInvoiceView('history')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                        Historique (<span id="history-invoices-count">0</span>)
+                    </button>
+                    <button type="button" onclick="closeModal('invoices-modal')" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+                </div>
+            </div>
+
+            <div id="invoice-editor-panel" class="flex-1 overflow-y-auto grid grid-cols-1 xl:grid-cols-12 bg-slate-100">
+                <div class="xl:col-span-5 bg-white border-r border-slate-200 p-5 sm:p-6 space-y-4 overflow-y-auto">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Détails de la facture</span>
+                        <button type="button" onclick="createNewInvoiceDraft()" class="text-xs font-bold text-[#0095D9] hover:underline cursor-pointer">+ Nouvelle facture</button>
+                    </div>
+
+                    <input type="hidden" id="invoice-record-id">
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label for="inv-num" class="block text-[11px] font-bold text-slate-700 mb-1">N° Facture</label>
+                            <input id="inv-num" type="text" oninput="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono font-bold">
+                        </div>
+                        <div>
+                            <label for="inv-date" class="block text-[11px] font-bold text-slate-700 mb-1">Date</label>
+                            <input id="inv-date" type="date" onchange="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <label for="inv-due" class="block text-[11px] font-bold text-slate-700 mb-1">Échéance</label>
+                            <input id="inv-due" type="date" onchange="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="inv-status" class="block text-[11px] font-bold text-slate-700 mb-1">Statut</label>
+                            <select id="inv-status" onchange="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+                                <option value="En attente de règlement">En attente de règlement</option>
+                                <option value="Payée">Payée</option>
+                                <option value="Acompte versé">Acompte versé</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="inv-tva" class="block text-[11px] font-bold text-slate-700 mb-1">Taux de TVA</label>
+                            <select id="inv-tva" onchange="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold bg-white">
+                                <option value="0">0% (Art. 293 B CGI)</option>
+                                <option value="10" selected>10% (Rénovation logement)</option>
+                                <option value="5.5">5,5% (Rénovation énergétique)</option>
+                                <option value="20">20% (Taux normal)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="inv-from-quote" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Client</label>
+                            <select id="inv-from-quote" onchange="importClientFromQuote(this.value)" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-[#0073A8] max-w-[190px]">
+                                <option value="">Importer d'un devis...</option>
+                            </select>
+                        </div>
+                        <input id="inv-client-name" type="text" oninput="refreshInvoicePreview()" placeholder="Nom du client ou entreprise *" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                        <input id="inv-client-address" type="text" oninput="refreshInvoicePreview()" placeholder="Adresse du client / chantier" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input id="inv-client-phone" type="text" oninput="refreshInvoicePreview()" placeholder="Téléphone" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                            <input id="inv-client-email" type="email" oninput="refreshInvoicePreview()" placeholder="E-mail" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="inv-catalog-select" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">Lignes de facturation</label>
+                            <div class="flex items-center gap-1.5">
+                                <select id="inv-catalog-select" onchange="appendServiceLine(this.value); this.value='';" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-semibold max-w-[165px]">
+                                    <option value="">+ Prestation...</option>
+                                </select>
+                                <button type="button" onclick="appendServiceLine('Prestation de rénovation / menuiserie')" class="bg-[#0095D9] hover:bg-[#0073A8] text-white px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">
+                                    + Ligne
+                                </button>
+                            </div>
+                        </div>
+                        <div id="inv-lines-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="inv-deposit" class="block text-[11px] font-bold text-slate-700 mb-1">Acompte versé (€)</label>
+                            <input id="inv-deposit" type="number" min="0" step="0.01" value="0" oninput="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs">
+                        </div>
+                        <div>
+                            <label for="inv-payment" class="block text-[11px] font-bold text-slate-700 mb-1">Mode de règlement</label>
+                            <select id="inv-payment" onchange="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white">
+                                <option value="Virement bancaire">Virement bancaire</option>
+                                <option value="Chèque à l'ordre de MD MARIC">Chèque à l'ordre de MD MARIC</option>
+                                <option value="Espèces">Espèces</option>
+                                <option value="Carte bancaire">Carte bancaire</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="inv-notes" class="block text-[11px] font-bold text-slate-700 mb-1">Mentions / Notes</label>
+                        <textarea id="inv-notes" rows="2" oninput="refreshInvoicePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"></textarea>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <button type="button" onclick="saveInvoiceToHistory()" class="flex-1 bg-[#8CC63F] hover:bg-lime-400 text-slate-950 font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm shadow transition cursor-pointer">
+                            Enregistrer la facture
+                        </button>
+                        <button type="button" onclick="printCurrentInvoice()" class="flex-1 bg-[#0095D9] hover:bg-[#0073A8] text-white font-extrabold py-3 px-4 rounded-xl text-xs sm:text-sm shadow transition cursor-pointer">
+                            Imprimer / Exporter PDF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="xl:col-span-7 p-4 sm:p-7 flex flex-col items-center overflow-y-auto">
+                    <div id="invoice-print-sheet" class="w-full max-w-[794px] bg-white shadow-xl border border-slate-200 rounded-xl p-6 sm:p-9 text-slate-800 flex flex-col justify-between min-h-[980px]">
+                        <div>
+                            <div class="flex h-2 w-full rounded-full overflow-hidden mb-6">
+                                <div class="w-3/5 bg-[#0095D9]"></div>
+                                <div class="w-1/5 bg-[#8CC63F]"></div>
+                                <div class="w-1/5 bg-[#E30613]"></div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row justify-between items-start gap-6 pb-6 border-b border-slate-200">
+                                <div class="space-y-1.5">
+                                    <div id="invoice-preview-logo" class="mb-2"></div>
+                                    <p class="font-extrabold text-slate-900 text-sm">MD MARIC — Rénovation Intérieure Extérieure</p>
+                                    <p class="text-xs text-slate-600" id="prev-co-address"></p>
+                                    <p class="text-xs text-slate-600">Tél : <span id="prev-co-phone"></span> • E-mail : <span id="prev-co-email"></span></p>
+                                    <p class="text-xs font-mono font-bold text-slate-800">SIREN : <span id="prev-co-siren"></span></p>
+                                </div>
+
+                                <div class="sm:text-right bg-slate-50 border border-slate-200 rounded-xl p-4 min-w-[225px]">
+                                    <span class="inline-block bg-[#0095D9] text-white text-[11px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-md mb-1.5">FACTURE</span>
+                                    <p class="text-lg font-mono font-extrabold text-slate-900" id="prev-inv-num"></p>
+                                    <p class="text-xs text-slate-600 mt-1">Émission : <strong id="prev-inv-date"></strong></p>
+                                    <p class="text-xs text-slate-600">Échéance : <strong id="prev-inv-due"></strong></p>
+                                    <span id="prev-inv-status" class="inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800"></span>
+                                </div>
+                            </div>
+
+                            <div class="my-6 flex justify-end">
+                                <div class="w-full sm:w-1/2 bg-slate-50 border-l-4 border-[#8CC63F] rounded-r-xl p-4">
+                                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Client</p>
+                                    <p class="text-sm font-extrabold text-slate-900" id="prev-cli-name"></p>
+                                    <p class="text-xs text-slate-600 mt-0.5" id="prev-cli-address"></p>
+                                    <p class="text-xs text-slate-600 mt-0.5" id="prev-cli-contact"></p>
+                                </div>
+                            </div>
+
+                            <div class="overflow-hidden rounded-xl border border-slate-200 mb-6">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                                            <th class="py-3 px-3.5">Désignation</th>
+                                            <th class="py-3 px-2.5 text-center w-16">Qté</th>
+                                            <th class="py-3 px-2.5 text-center w-16">Unité</th>
+                                            <th class="py-3 px-3 text-right w-24">P.U. HT</th>
+                                            <th class="py-3 px-3.5 text-right w-28">Total HT</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="prev-inv-rows" class="divide-y divide-slate-200 text-xs"></tbody>
+                                </table>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+                                <div class="sm:col-span-7 space-y-2.5 text-xs text-slate-600">
+                                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                                        <p class="font-bold text-slate-800">Règlement : <span class="font-normal" id="prev-inv-payment"></span></p>
+                                        <p class="text-[11px] text-slate-500 mt-1 italic" id="prev-inv-tva-note"></p>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed" id="prev-inv-notes"></p>
+                                </div>
+
+                                <div class="sm:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-xs">
+                                    <div class="flex justify-between">
+                                        <span>Total HT</span>
+                                        <strong id="prev-sum-ht">0,00 €</strong>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span>TVA (<span id="prev-sum-tva-rate">10</span>%)</span>
+                                        <strong id="prev-sum-tva">0,00 €</strong>
+                                    </div>
+                                    <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-300">
+                                        <span>Total TTC</span>
+                                        <span id="prev-sum-ttc">0,00 €</span>
+                                    </div>
+                                    <div id="prev-sum-deposit-row" class="hidden flex justify-between text-emerald-700 font-semibold">
+                                        <span>Acompte versé</span>
+                                        <span id="prev-sum-deposit">- 0,00 €</span>
+                                    </div>
+                                    <div class="flex justify-between items-center bg-[#0095D9] text-white px-3 py-2.5 rounded-lg font-extrabold text-sm mt-2">
+                                        <span>NET À PAYER</span>
+                                        <span id="prev-sum-net">0,00 €</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 pt-4 border-t border-slate-200 text-center text-[10px] text-slate-500 space-y-0.5">
+                            <p class="font-bold text-slate-700">MD MARIC — Rénovation Intérieure Extérieure • SIREN : <span id="prev-foot-siren"></span></p>
+                            <p id="prev-foot-legal"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="invoice-history-panel" class="hidden flex-1 overflow-y-auto p-6 bg-slate-50">
+                <div class="max-w-5xl mx-auto space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-lg font-black text-slate-900">Factures enregistrées</h4>
+                        <button type="button" onclick="createNewInvoiceDraft(); switchInvoiceView('editor');" class="bg-[#0095D9] text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+                            + Nouvelle facture
+                        </button>
+                    </div>
+                    <div id="invoice-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade space-y-4">
+            <h3 class="text-lg font-black text-slate-900">Réinitialiser les contenus du site ?</h3>
+            <p class="text-sm text-slate-600">
+                Cette action rétablit les textes, photos et prestations d'origine de MD MARIC. Vos factures enregistrées sont conservées.
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('reset-confirm-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Annuler</button>
+                <button type="button" onclick="confirmResetSiteData()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#E30613] hover:bg-red-700 text-white cursor-pointer">Réinitialiser</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-2xl border border-slate-700 animate-fade"></div>
+
+    <script>
+        const PRO_CREDENTIALS = {
+            username: 'maric2026',
+            code: 'mdmaric'
+        };
+
+        const SESSION_KEY = 'mdmaric_pro_session_v2';
+        const LOCAL_SITE_KEY = 'mdmaric_site_data_v2';
+        const LOCAL_QUOTES_KEY = 'mdmaric_quotes_v2';
+        const LOCAL_INVOICES_KEY = 'mdmaric_invoices_v2';
+
+        const FALLBACK_IMAGE = 'https://placehold.co/800x500/0F172A/FFFFFF?text=MD+MARIC+BTP';
+
+        const SUPABASE_URL = 'https://ueqvtptckuxipbybvxqr.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_1Fz1IFMMP5xietsrRWuStg_kYgH40Zt';
+        const SUPABASE_TABLE = 'site_state';
+        const SUPABASE_ROW_ID = 'main';
+        const SUPABASE_QUOTES_ROW_ID = 'quotes';
+
+        const DEFAULT_SITE_DATA = {
+            heroBadge: 'Paris 18e & Île-de-France • Rénovation & Menuiserie Sur Mesure',
+            heroTitle: 'MD MARIC — Rénovation intérieure, extérieure et menuiserie',
+            heroSubtitle: 'Fabrication sur mesure de portes et fenêtres en PVC et en Aluminium (notamment portes d\'entrée, livraison 2 semaines), montage et démontage, peinture intérieure et extérieure, ouverture de portes, parquet et dépannage BTP.',
+            customBannerText: 'Nous fabriquons vos fenêtres et vos portes en PVC et en Aluminium, notamment des portes d\'entrée sur mesure, avec un délai de fabrication et livraison de 2 semaines, ainsi que le montage et le démontage.',
+            heroImage: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=80',
+            customLogoUrl: '',
+            contact: {
+                address: '7 rue de Trétaigne, 75018 Paris',
+                phone: '+33 7 46 21 35 34',
+                email: 'maricdalibor0518@gmail.com',
+                zone: 'Paris (75018) et Île-de-France',
+                siren: '933 964 595'
+            },
+            services: [
+                {
+                    id: 'srv-fabrication',
+                    title: 'Fabrication sur mesure de portes et fenêtres en PVC et en Aluminium',
+                    badge: 'Fabrication • Livraison 2 semaines',
+                    description: 'Fabrication de portes et fenêtres sur commande en PVC et en Aluminium, notamment des portes d\'entrée sur mesure. Délai de fabrication et livraison de 2 semaines.',
+                    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'srv-montage',
+                    title: 'Montage et démontage de portes et de fenêtres',
+                    badge: 'Pose & Dépose',
+                    description: 'Démontage soigné de vos anciennes menuiseries et montage précis de portes et fenêtres (PVC, Aluminium, Bois) avec réglage et finitions.',
+                    image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'srv-peinture',
+                    title: 'Peinture intérieure et extérieure',
+                    badge: 'Intérieur & Extérieur',
+                    description: 'Préparation des supports, enduits, ponçage et application de peintures intérieures et extérieures pour murs, plafonds, façades et boiseries.',
+                    image: 'https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'srv-ouverture',
+                    title: 'Ouverture de portes claquées ou fermées à clé',
+                    badge: 'Intervention rapide',
+                    description: 'Ouverture de portes claquées ou verrouillées à clé, dépannage serrurerie et remplacement de cylindres ou serrures.',
+                    image: 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'srv-parquet',
+                    title: 'Pose et rénovation de parquet',
+                    badge: 'Parquet & Sols',
+                    description: 'Pose de parquet flottant, collé ou massif, pose de plinthes et rénovation de sols pour un rendu durable et soigné.',
+                    image: 'https://images.unsplash.com/photo-1581858726788-75bc0f6a952d?auto=format&fit=crop&w=900&q=80'
+                },
+                {
+                    id: 'srv-depannage',
+                    title: 'Dépannage BTP & Urgences bâtiment',
+                    badge: 'Dépannage BTP',
+                    description: 'Services de dépannage BTP rapides pour réparations urgentes, menuiserie, serrurerie, petite maçonnerie et remise en état.',
+                    image: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=900&q=80'
+                }
+            ],
+            gallery: [
+                {
+                    id: 'gal-1',
+                    url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+                    caption: 'Portes et fenêtres sur mesure PVC & Aluminium — Livraison en 2 semaines'
+                },
+                {
+                    id: 'gal-2',
+                    url: 'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?auto=format&fit=crop&w=900&q=80',
+                    caption: 'Pose de parquet et finitions de peinture intérieure'
+                },
+                {
+                    id: 'gal-3',
+                    url: 'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=900&q=80',
+                    caption: 'Travaux de peinture intérieure et extérieure'
+                }
+            ]
+        };
+
+        let siteState = JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
+        let quotesData = [];
+        let invoicesData = [];
+        let activeInvoiceLines = [];
+        let isProLoggedIn = false;
+        let currentTextKey = null;
+        let currentImageTarget = { kind: null, id: null };
+        let toastTimer = null;
+
+        function mergeSiteData(rawData) {
+            if (!rawData || typeof rawData !== 'object') return;
+            siteState = {
+                ...JSON.parse(JSON.stringify(DEFAULT_SITE_DATA)),
+                ...rawData,
+                contact: { ...DEFAULT_SITE_DATA.contact, ...(rawData.contact || {}) },
+                services: Array.isArray(rawData.services) && rawData.services.length > 0
+                    ? rawData.services
+                    : JSON.parse(JSON.stringify(DEFAULT_SITE_DATA.services)),
+                gallery: Array.isArray(rawData.gallery) && rawData.gallery.length > 0
+                    ? rawData.gallery
+                    : JSON.parse(JSON.stringify(DEFAULT_SITE_DATA.gallery))
+            };
+        }
+
+        function loadLocalFallbackData() {
+            try {
+                const rawSite = localStorage.getItem(LOCAL_SITE_KEY);
+                if (rawSite) {
+                    mergeSiteData(JSON.parse(rawSite));
+                }
+                const rawQuotes = localStorage.getItem(LOCAL_QUOTES_KEY);
+                if (rawQuotes) {
+                    const parsedQuotes = JSON.parse(rawQuotes);
+                    quotesData = Array.isArray(parsedQuotes) ? parsedQuotes : [];
+                }
+                const rawInvoices = localStorage.getItem(LOCAL_INVOICES_KEY);
+                if (rawInvoices) {
+                    const parsedInvoices = JSON.parse(rawInvoices);
+                    invoicesData = Array.isArray(parsedInvoices) ? parsedInvoices : [];
+                }
+            } catch (e) {
+                console.warn('Lecture locale ignorée:', e);
+            }
+        }
+
+        function saveLocalFallbackData() {
+            try {
+                localStorage.setItem(LOCAL_SITE_KEY, JSON.stringify(siteState));
+                localStorage.setItem(LOCAL_QUOTES_KEY, JSON.stringify(quotesData));
+                localStorage.setItem(LOCAL_INVOICES_KEY, JSON.stringify(invoicesData));
+            } catch (e) {
+                console.warn('Sauvegarde locale ignorée:', e);
+            }
+        }
+
+        function getSupabaseHeaders(extra = {}) {
+            return {
+                'apikey': SUPABASE_PUBLISHABLE_KEY,
+                'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                ...extra
+            };
+        }
+
+        async function fetchCloudRow(rowId) {
+            if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return null;
+            const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(rowId)}&select=data`;
+            const res = await fetch(url, {
+                method: 'GET',
+                headers: getSupabaseHeaders({ 'Cache-Control': 'no-cache' })
+            });
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} lors de la lecture Supabase (${rowId})`);
+            }
+            const rows = await res.json();
+            if (!Array.isArray(rows) || rows.length === 0) {
+                return null;
+            }
+            return rows[0].data;
+        }
+
+        async function saveCloudRow(rowId, payloadObj) {
+            if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) return false;
+            const patchUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodeURIComponent(rowId)}`;
+            const patchRes = await fetch(patchUrl, {
+                method: 'PATCH',
+                headers: getSupabaseHeaders({
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=representation'
+                }),
+                body: JSON.stringify({
+                    data: payloadObj,
+                    updated_at: new Date().toISOString()
+                })
+            });
+
+            if (patchRes.ok) {
+                const updatedRows = await patchRes.json();
+                if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+                    return true;
+                }
+            }
+
+            const upsertUrl = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`;
+            const upsertRes = await fetch(upsertUrl, {
+                method: 'POST',
+                headers: getSupabaseHeaders({
+                    'Content-Type': 'application/json',
+                    'Prefer': 'resolution=merge-duplicates,return=minimal'
+                }),
+                body: JSON.stringify([{
+                    id: rowId,
+                    data: payloadObj,
+                    updated_at: new Date().toISOString()
+                }])
+            });
+
+            if (!upsertRes.ok) {
+                const errText = await upsertRes.text();
+                throw new Error(`HTTP ${upsertRes.status}: ${errText}`);
+            }
+            return true;
+        }
+
+        async function fetchCloudSiteState() {
+            const data = await fetchCloudRow(SUPABASE_ROW_ID);
+            return data && typeof data === 'object' ? data : null;
+        }
+
+        async function saveCloudSiteState(payloadObj) {
+            return saveCloudRow(SUPABASE_ROW_ID, payloadObj);
+        }
+
+        async function fetchCloudQuotes() {
+            const data = await fetchCloudRow(SUPABASE_QUOTES_ROW_ID);
+            if (Array.isArray(data)) return data;
+            if (data && Array.isArray(data.items)) return data.items;
+            return null;
+        }
+
+        async function saveCloudQuotes(list) {
+            return saveCloudRow(SUPABASE_QUOTES_ROW_ID, Array.isArray(list) ? list : []);
+        }
+
+        async function initCloudSync() {
+            try {
+                const cloudData = await fetchCloudSiteState();
+                if (cloudData && Object.keys(cloudData).length > 0) {
+                    mergeSiteData(cloudData);
+                    saveLocalFallbackData();
+                    renderSite();
+                } else {
+                    await saveCloudSiteState(siteState);
+                }
+            } catch (err) {
+                console.warn('Synchronisation Supabase en attente de configuration RLS :', err);
+            }
+
+            try {
+                const cloudQuotes = await fetchCloudQuotes();
+                if (Array.isArray(cloudQuotes)) {
+                    quotesData = cloudQuotes;
+                    saveLocalFallbackData();
+                    updateCounters();
+                } else {
+                    await saveCloudQuotes(quotesData);
+                }
+            } catch (err) {
+                console.warn('Synchronisation des devis Supabase en attente :', err);
+            }
+        }
+
+        async function persistSiteConfig() {
+            saveLocalFallbackData();
+            try {
+                await saveCloudSiteState(siteState);
+            } catch (err) {
+                console.error('Erreur sauvegarde Supabase:', err);
+                showToast('Enregistré en local (vérifiez les règles RLS de la table site_state dans Supabase).');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('copyright-year').textContent = String(new Date().getFullYear());
+            loadLocalFallbackData();
+            restoreProSession();
+            renderSite();
+            await initCloudSync();
+        });
+
+        function restoreProSession() {
+            try {
+                if (sessionStorage.getItem(SESSION_KEY) === '1') {
+                    enableProMode();
+                }
+            } catch (e) {}
+        }
+
+        function enableProMode() {
+            isProLoggedIn = true;
+            document.body.classList.add('admin-edit-active');
+            document.getElementById('admin-toolbar').classList.remove('hidden');
+            document.getElementById('pro-access-btn-label').textContent = 'Espace Pro (Connecté)';
+        }
+
+        window.handleProAccessClick = function() {
+            if (isProLoggedIn) {
+                document.getElementById('admin-toolbar').scrollIntoView({ behavior: 'smooth' });
+                showToast('Vous êtes connecté à votre Espace Pro.');
+                return;
+            }
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('admin-login-id').value = '';
+            document.getElementById('admin-login-code').value = '';
+            openModal('login-modal');
+            setTimeout(() => document.getElementById('admin-login-id').focus(), 60);
+        };
+
+        window.submitAdminLogin = function(event) {
+            event.preventDefault();
+            const enteredId = document.getElementById('admin-login-id').value.trim();
+            const enteredCode = document.getElementById('admin-login-code').value.trim();
+
+            if (enteredId === PRO_CREDENTIALS.username && enteredCode === PRO_CREDENTIALS.code) {
+                try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+                enableProMode();
+                closeModal('login-modal');
+                showToast('Bienvenue dans votre Espace Pro MD MARIC !');
+            } else {
+                document.getElementById('login-error-msg').classList.remove('hidden');
+            }
+        };
+
+        window.logoutAdmin = function() {
+            isProLoggedIn = false;
+            try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+            document.body.classList.remove('admin-edit-active');
+            document.getElementById('admin-toolbar').classList.add('hidden');
+            document.getElementById('pro-access-btn-label').textContent = 'Espace Pro';
+            showToast('Vous êtes déconnecté de l\'Espace Pro.');
+        };
+
+        function renderSite() {
+            renderBrandLogos();
+
+            const heroImg = document.getElementById('hero-bg-image');
+            delete heroImg.dataset.fallbackApplied;
+            heroImg.src = siteState.heroImage || DEFAULT_SITE_DATA.heroImage;
+
+            document.getElementById('hero-badge-text').textContent = siteState.heroBadge;
+            document.getElementById('hero-title-text').textContent = siteState.heroTitle;
+            document.getElementById('hero-subtitle-text').textContent = siteState.heroSubtitle;
+            document.getElementById('custom-banner-text').textContent = siteState.customBannerText;
+
+            const c = siteState.contact || DEFAULT_SITE_DATA.contact;
+            const telHref = 'tel:' + (c.phone || '').replace(/[^\d+]/g, '');
+            const mailHref = 'mailto:' + (c.email || '');
+
+            document.getElementById('topbar-address').textContent = c.address;
+            document.getElementById('topbar-email').textContent = c.email;
+            document.getElementById('topbar-email-link').href = mailHref;
+            document.getElementById('topbar-phone').textContent = c.phone;
+            document.getElementById('topbar-phone-link').href = telHref;
+
+            document.getElementById('hero-phone-label').textContent = c.phone;
+            document.getElementById('hero-phone-cta').href = telHref;
+
+            document.getElementById('quote-siren-label').textContent = c.siren;
+            document.getElementById('quote-address-label').textContent = c.address;
+
+            document.getElementById('footer-siren').textContent = c.siren;
+            document.getElementById('copyright-siren').textContent = c.siren;
+            document.getElementById('footer-address').textContent = c.address;
+            document.getElementById('footer-phone').textContent = c.phone;
+            document.getElementById('footer-phone-link').href = telHref;
+            document.getElementById('footer-email').textContent = c.email;
+            document.getElementById('footer-email-link').href = mailHref;
+            document.getElementById('footer-zone').textContent = c.zone;
+
+            renderServicesGrid();
+            renderGalleryGrid();
+            syncQuoteServiceDropdown();
+            updateCounters();
+        }
+
+        function buildLogoNode(heightClass) {
+            if (siteState.customLogoUrl) {
+                const img = document.createElement('img');
+                img.src = siteState.customLogoUrl;
+                img.alt = 'Logo MD MARIC';
+                img.className = `${heightClass} w-auto object-contain`;
+                img.onerror = () => window.handleImageError(img);
+                return img;
+            }
+            const tpl = document.getElementById('md-maric-svg-template');
+            const clone = tpl.content.firstElementChild.cloneNode(true);
+            clone.setAttribute('class', `${heightClass} w-auto select-none`);
+            return clone;
+        }
+
+        function renderBrandLogos() {
+            const headerSlot = document.getElementById('brand-logo-container');
+            headerSlot.innerHTML = '';
+            headerSlot.appendChild(buildLogoNode('h-12 sm:h-14'));
+
+            const footerSlot = document.getElementById('footer-logo-container');
+            footerSlot.innerHTML = '';
+            footerSlot.appendChild(buildLogoNode('h-11'));
+        }
+
+        function renderServicesGrid() {
+            const grid = document.getElementById('services-grid');
+            grid.innerHTML = '';
+
+            siteState.services.forEach((srv, idx) => {
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl transition overflow-hidden flex flex-col';
+
+                const mediaWrap = document.createElement('div');
+                mediaWrap.className = 'relative h-52 bg-slate-900 overflow-hidden';
+
+                const img = document.createElement('img');
+                img.src = srv.image || FALLBACK_IMAGE;
+                img.alt = srv.title;
+                img.className = 'w-full h-full object-cover';
+                img.onerror = () => window.handleImageError(img);
+                mediaWrap.appendChild(img);
+
+                if (srv.badge) {
+                    const badge = document.createElement('span');
+                    badge.className = 'absolute bottom-3 left-3 bg-slate-950/85 text-white text-[11px] font-bold px-3 py-1 rounded-full backdrop-blur-sm';
+                    badge.textContent = srv.badge;
+                    mediaWrap.appendChild(badge);
+                }
+
+                const photoBtn = document.createElement('button');
+                photoBtn.type = 'button';
+                photoBtn.className = 'edit-control absolute top-3 right-3 bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg shadow cursor-pointer';
+                photoBtn.textContent = 'Changer photo';
+                photoBtn.onclick = () => openImagePicker('service', srv.id);
+                mediaWrap.appendChild(photoBtn);
+
+                card.appendChild(mediaWrap);
+
+                const body = document.createElement('div');
+                body.className = 'p-6 flex-1 flex flex-col justify-between space-y-4';
+
+                const topText = document.createElement('div');
+                topText.className = 'space-y-2';
+
+                const titleEl = document.createElement('h3');
+                titleEl.className = 'text-lg font-extrabold text-slate-900 leading-snug';
+                titleEl.textContent = srv.title;
+
+                const descEl = document.createElement('p');
+                descEl.className = 'text-sm text-slate-600 leading-relaxed';
+                descEl.textContent = srv.description;
+
+                topText.appendChild(titleEl);
+                topText.appendChild(descEl);
+                body.appendChild(topText);
+
+                const actions = document.createElement('div');
+                actions.className = 'pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2';
+
+                const quoteLink = document.createElement('button');
+                quoteLink.type = 'button';
+                quoteLink.className = 'text-xs font-extrabold text-[#0095D9] hover:text-[#0073A8] cursor-pointer';
+                quoteLink.textContent = 'Demander un devis →';
+                quoteLink.onclick = () => selectServiceInQuote(srv.title);
+                actions.appendChild(quoteLink);
+
+                const adminBtns = document.createElement('div');
+                adminBtns.className = 'edit-control items-center gap-1.5';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer';
+                editBtn.textContent = 'Modifier';
+                editBtn.onclick = () => openServiceModal(srv.id);
+                adminBtns.appendChild(editBtn);
+
+                if (siteState.services.length > 1) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'bg-red-50 hover:bg-red-100 text-[#E30613] px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer';
+                    delBtn.textContent = 'Suppr.';
+                    delBtn.onclick = () => deleteServiceItem(idx);
+                    adminBtns.appendChild(delBtn);
+                }
+
+                actions.appendChild(adminBtns);
+                body.appendChild(actions);
+                card.appendChild(body);
+                grid.appendChild(card);
+            });
+        }
+
+        function renderGalleryGrid() {
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = '';
+
+            siteState.gallery.forEach((item, idx) => {
+                const figure = document.createElement('figure');
+                figure.className = 'bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col';
+
+                const imgWrap = document.createElement('div');
+                imgWrap.className = 'relative h-60 bg-slate-900';
+
+                const img = document.createElement('img');
+                img.src = item.url || FALLBACK_IMAGE;
+                img.alt = item.caption || 'Réalisation MD MARIC';
+                img.className = 'w-full h-full object-cover';
+                img.onerror = () => window.handleImageError(img);
+                imgWrap.appendChild(img);
+
+                const toolbar = document.createElement('div');
+                toolbar.className = 'edit-control absolute top-3 right-3 gap-1.5';
+
+                const editItemBtn = document.createElement('button');
+                editItemBtn.type = 'button';
+                editItemBtn.className = 'bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg shadow cursor-pointer';
+                editItemBtn.textContent = 'Modifier';
+                editItemBtn.onclick = () => openGalleryModal(item.id);
+                toolbar.appendChild(editItemBtn);
+
+                if (siteState.gallery.length > 1) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'bg-[#E30613] hover:bg-red-700 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg shadow cursor-pointer';
+                    delBtn.textContent = 'Suppr.';
+                    delBtn.onclick = () => deleteGalleryItem(idx);
+                    toolbar.appendChild(delBtn);
+                }
+
+                imgWrap.appendChild(toolbar);
+                figure.appendChild(imgWrap);
+
+                const cap = document.createElement('figcaption');
+                cap.className = 'p-4 text-xs sm:text-sm font-semibold text-slate-700 flex-1 flex items-center justify-between gap-2';
+
+                const capText = document.createElement('span');
+                capText.textContent = item.caption || 'Réalisation MD MARIC';
+                cap.appendChild(capText);
+
+                const quickEditCapBtn = document.createElement('button');
+                quickEditCapBtn.type = 'button';
+                quickEditCapBtn.className = 'edit-control bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 cursor-pointer';
+                quickEditCapBtn.textContent = 'Texte';
+                quickEditCapBtn.onclick = () => openGalleryModal(item.id);
+                cap.appendChild(quickEditCapBtn);
+
+                figure.appendChild(cap);
+
+                grid.appendChild(figure);
+            });
+        }
+
+        function syncQuoteServiceDropdown() {
+            const select = document.getElementById('quote-service');
+            const current = select.value;
+            select.innerHTML = '';
+
+            siteState.services.forEach(srv => {
+                const opt = document.createElement('option');
+                opt.value = srv.title;
+                opt.textContent = srv.title;
+                select.appendChild(opt);
+            });
+
+            if (current && [...select.options].some(o => o.value === current)) {
+                select.value = current;
+            }
+        }
+
+        function updateCounters() {
+            document.getElementById('admin-quotes-count').textContent = String(quotesData.length);
+            document.getElementById('admin-invoices-count').textContent = String(invoicesData.length);
+            document.getElementById('history-invoices-count').textContent = String(invoicesData.length);
+        }
+
+        window.toggleMobileMenu = function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        };
+
+        window.closeMobileMenu = function() {
+            document.getElementById('mobile-menu').classList.add('hidden');
+        };
+
+        window.selectServiceInQuote = function(serviceTitle) {
+            const select = document.getElementById('quote-service');
+            const match = [...select.options].find(o => o.value === serviceTitle || o.textContent.includes(serviceTitle));
+            if (match) {
+                select.value = match.value;
+            }
+            document.getElementById('devis').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.submitQuoteRequest = async function(event) {
+            event.preventDefault();
+            const entry = {
+                id: 'dev-' + Date.now(),
+                createdAt: Date.now(),
+                date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                name: document.getElementById('quote-name').value.trim(),
+                phone: document.getElementById('quote-phone').value.trim(),
+                email: document.getElementById('quote-email').value.trim(),
+                city: document.getElementById('quote-city').value.trim(),
+                service: document.getElementById('quote-service').value,
+                urgency: document.getElementById('quote-urgency').value,
+                details: document.getElementById('quote-details').value.trim()
+            };
+
+            let latestQuotes = [...quotesData];
+            try {
+                const remote = await fetchCloudQuotes();
+                if (Array.isArray(remote)) {
+                    latestQuotes = remote;
+                }
+            } catch (e) {}
+
+            latestQuotes.unshift(entry);
+            quotesData = latestQuotes;
+            saveLocalFallbackData();
+            updateCounters();
+
+            try {
+                await saveCloudQuotes(quotesData);
+            } catch (err) {
+                console.error('Erreur envoi devis Supabase :', err);
+                showToast('Devis enregistré en local (vérifiez la ligne quotes et RLS dans Supabase).');
+            }
+
+            const box = document.getElementById('quote-confirmation-box');
+            box.textContent = `Merci ${entry.name} ! Votre demande de devis pour « ${entry.service} » a bien été enregistrée. MD MARIC vous recontacte rapidement.`;
+            box.classList.remove('hidden');
+
+            document.getElementById('quote-form').reset();
+            syncQuoteServiceDropdown();
+            showToast('Demande de devis envoyée !');
+        };
+
+        window.editTextField = function(key, label) {
+            currentTextKey = key;
+            document.getElementById('text-edit-title').textContent = 'Modifier : ' + label;
+            document.getElementById('text-edit-input').value = siteState[key] || '';
+            openModal('text-edit-modal');
+        };
+
+        window.saveEditedText = async function() {
+            if (!currentTextKey) return;
+            const val = document.getElementById('text-edit-input').value.trim();
+            if (val) {
+                siteState[currentTextKey] = val;
+                await persistSiteConfig();
+                renderSite();
+                showToast('Texte enregistré et publié !');
+            }
+            closeModal('text-edit-modal');
+        };
+
+        window.openImagePicker = function(kind, id) {
+            currentImageTarget = { kind, id };
+            document.getElementById('image-file-input').value = '';
+            document.getElementById('image-url-input').value = '';
+            const resetLogoWrap = document.getElementById('image-reset-logo-wrap');
+
+            if (kind === 'logo') {
+                document.getElementById('image-picker-title').textContent = 'Changer le logo MD MARIC';
+                resetLogoWrap.classList.remove('hidden');
+            } else {
+                document.getElementById('image-picker-title').textContent = 'Changer la photo';
+                resetLogoWrap.classList.add('hidden');
+            }
+            openModal('image-picker-modal');
+        };
+
+        window.openLogoPicker = function() {
+            openImagePicker('logo', null);
+        };
+
+        window.resetToDefaultLogoSvg = async function() {
+            siteState.customLogoUrl = '';
+            await persistSiteConfig();
+            renderSite();
+            closeModal('image-picker-modal');
+            showToast('Logo officiel MD MARIC rétabli.');
+        };
+
+        function compressImageDataUrl(dataUrl, maxWidth = 900, quality = 0.72) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        window.handleLocalImageFile = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const compressed = await compressImageDataUrl(e.target.result, currentImageTarget.kind === 'logo' ? 400 : 900, 0.72);
+                await applySelectedImage(compressed);
+                closeModal('image-picker-modal');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.applyImageUrl = async function() {
+            const url = document.getElementById('image-url-input').value.trim();
+            if (!url) {
+                showToast('Veuillez choisir un fichier ou coller une URL.');
+                return;
+            }
+            await applySelectedImage(url);
+            closeModal('image-picker-modal');
+        };
+
+        async function applySelectedImage(src) {
+            const { kind, id } = currentImageTarget;
+            if (kind === 'hero') {
+                siteState.heroImage = src;
+            } else if (kind === 'logo') {
+                siteState.customLogoUrl = src;
+            } else if (kind === 'service') {
+                const srv = siteState.services.find(s => s.id === id);
+                if (srv) srv.image = src;
+            } else if (kind === 'gallery') {
+                const gal = siteState.gallery.find(g => g.id === id);
+                if (gal) gal.url = src;
+            } else if (kind === 'new-gallery') {
+                siteState.gallery.push({
+                    id: 'gal-' + Date.now(),
+                    url: src,
+                    caption: 'Réalisation MD MARIC — Rénovation & Menuiserie'
+                });
+            }
+            await persistSiteConfig();
+            renderSite();
+            showToast('Image publiée en ligne pour tous vos visiteurs !');
+        }
+
+        window.openServiceModal = function(serviceId = null) {
+            const heading = document.getElementById('service-modal-heading');
+            if (serviceId) {
+                const srv = siteState.services.find(s => s.id === serviceId);
+                if (!srv) return;
+                heading.textContent = 'Modifier la prestation';
+                document.getElementById('service-edit-id').value = srv.id;
+                document.getElementById('service-edit-title').value = srv.title;
+                document.getElementById('service-edit-badge').value = srv.badge || '';
+                document.getElementById('service-edit-image').value = srv.image || '';
+                document.getElementById('service-edit-desc').value = srv.description;
+            } else {
+                heading.textContent = 'Ajouter une nouvelle prestation';
+                document.getElementById('service-edit-id').value = '';
+                document.getElementById('service-edit-title').value = '';
+                document.getElementById('service-edit-badge').value = 'Sur mesure';
+                document.getElementById('service-edit-image').value = 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80';
+                document.getElementById('service-edit-desc').value = '';
+            }
+            openModal('service-edit-modal');
+        };
+
+        window.saveServiceItem = async function() {
+            const id = document.getElementById('service-edit-id').value;
+            const title = document.getElementById('service-edit-title').value.trim();
+            const badge = document.getElementById('service-edit-badge').value.trim();
+            const image = document.getElementById('service-edit-image').value.trim();
+            const description = document.getElementById('service-edit-desc').value.trim();
+
+            if (!title || !description) {
+                showToast('Veuillez remplir le titre et la description.');
+                return;
+            }
+
+            if (id) {
+                const srv = siteState.services.find(s => s.id === id);
+                if (srv) {
+                    srv.title = title;
+                    srv.badge = badge;
+                    srv.image = image || srv.image;
+                    srv.description = description;
+                }
+            } else {
+                siteState.services.push({
+                    id: 'srv-' + Date.now(),
+                    title,
+                    badge,
+                    image: image || FALLBACK_IMAGE,
+                    description
+                });
+            }
+
+            await persistSiteConfig();
+            renderSite();
+            closeModal('service-edit-modal');
+            showToast('Prestation publiée en ligne !');
+        };
+
+        window.deleteServiceItem = async function(index) {
+            if (siteState.services.length <= 1) return;
+            siteState.services.splice(index, 1);
+            await persistSiteConfig();
+            renderSite();
+            showToast('Prestation supprimée.');
+        };
+
+        window.openGalleryModal = function(galleryId = null) {
+            const heading = document.getElementById('gallery-modal-heading');
+            document.getElementById('gallery-edit-file').value = '';
+
+            if (galleryId) {
+                const item = siteState.gallery.find(g => g.id === galleryId);
+                if (!item) return;
+                heading.textContent = 'Modifier la réalisation';
+                document.getElementById('gallery-edit-id').value = item.id;
+                document.getElementById('gallery-edit-url').value = item.url || '';
+                document.getElementById('gallery-edit-caption').value = item.caption || '';
+            } else {
+                heading.textContent = 'Ajouter une réalisation';
+                document.getElementById('gallery-edit-id').value = '';
+                document.getElementById('gallery-edit-url').value = '';
+                document.getElementById('gallery-edit-caption').value = '';
+            }
+            openModal('gallery-edit-modal');
+        };
+
+        window.handleGalleryModalFile = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                const compressed = await compressImageDataUrl(e.target.result, 900, 0.72);
+                document.getElementById('gallery-edit-url').value = compressed;
+                showToast('Photo chargée !');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.saveGalleryItem = async function() {
+            const id = document.getElementById('gallery-edit-id').value;
+            const url = document.getElementById('gallery-edit-url').value.trim();
+            const caption = document.getElementById('gallery-edit-caption').value.trim();
+
+            if (!caption) {
+                showToast('Veuillez saisir une description pour la réalisation.');
+                return;
+            }
+
+            if (id) {
+                const item = siteState.gallery.find(g => g.id === id);
+                if (item) {
+                    if (url) item.url = url;
+                    item.caption = caption;
+                }
+            } else {
+                siteState.gallery.push({
+                    id: 'gal-' + Date.now(),
+                    url: url || FALLBACK_IMAGE,
+                    caption
+                });
+            }
+
+            await persistSiteConfig();
+            renderSite();
+            closeModal('gallery-edit-modal');
+            showToast('Réalisation publiée en ligne !');
+        };
+
+        window.deleteGalleryItem = async function(index) {
+            if (siteState.gallery.length <= 1) return;
+            siteState.gallery.splice(index, 1);
+            await persistSiteConfig();
+            renderSite();
+            showToast('Réalisation supprimée.');
+        };
+
+        window.openContactModal = function() {
+            const c = siteState.contact;
+            document.getElementById('contact-edit-address').value = c.address || '';
+            document.getElementById('contact-edit-phone').value = c.phone || '';
+            document.getElementById('contact-edit-email').value = c.email || '';
+            document.getElementById('contact-edit-zone').value = c.zone || '';
+            document.getElementById('contact-edit-siren').value = c.siren || '';
+            openModal('contact-edit-modal');
+        };
+
+        window.saveContactInfo = async function() {
+            siteState.contact = {
+                address: document.getElementById('contact-edit-address').value.trim() || DEFAULT_SITE_DATA.contact.address,
+                phone: document.getElementById('contact-edit-phone').value.trim() || DEFAULT_SITE_DATA.contact.phone,
+                email: document.getElementById('contact-edit-email').value.trim() || DEFAULT_SITE_DATA.contact.email,
+                zone: document.getElementById('contact-edit-zone').value.trim() || DEFAULT_SITE_DATA.contact.zone,
+                siren: document.getElementById('contact-edit-siren').value.trim() || DEFAULT_SITE_DATA.contact.siren
+            };
+            await persistSiteConfig();
+            renderSite();
+            closeModal('contact-edit-modal');
+            showToast('Coordonnées et SIREN mis à jour en ligne !');
+        };
+
+        window.openResetConfirmModal = function() {
+            openModal('reset-confirm-modal');
+        };
+
+        window.confirmResetSiteData = async function() {
+            siteState = JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
+            await persistSiteConfig();
+            renderSite();
+            closeModal('reset-confirm-modal');
+            showToast('Site réinitialisé avec les paramètres d\'origine.');
+        };
+
+        window.openQuotesModal = async function() {
+            try {
+                const remoteQuotes = await fetchCloudQuotes();
+                if (Array.isArray(remoteQuotes)) {
+                    quotesData = remoteQuotes;
+                    saveLocalFallbackData();
+                    updateCounters();
+                }
+            } catch (e) {}
+            renderQuotesList();
+            openModal('quotes-modal');
+        };
+
+        function renderQuotesList() {
+            const container = document.getElementById('quotes-list-container');
+            container.innerHTML = '';
+
+            if (quotesData.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-500 text-center py-8">Aucune demande de devis reçue pour le moment.</p>';
+                return;
+            }
+
+            quotesData.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2';
+
+                const isUrgent = (q.urgency || '').includes('Urgent');
+                const badgeClass = isUrgent ? 'bg-red-100 text-[#E30613]' : 'bg-sky-100 text-[#0073A8]';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(q.name)}</span>
+                            <span class="text-xs text-slate-500 ml-2">${escapeHtml(q.city)} • ${escapeHtml(q.date)}</span>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeClass}">${escapeHtml(q.urgency)}</span>
+                    </div>
+                    <p class="text-xs font-bold text-[#0095D9]">Prestation : ${escapeHtml(q.service)}</p>
+                    <p class="text-xs text-slate-700 bg-white p-2.5 rounded-lg border border-slate-200">${escapeHtml(q.details)}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                        <span class="font-semibold text-slate-800">Tél : ${escapeHtml(q.phone)} ${q.email ? '• ' + escapeHtml(q.email) : ''}</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="convertQuoteToInvoice(${idx})" class="bg-[#8CC63F] text-slate-950 font-extrabold px-3 py-1 rounded-lg cursor-pointer">Créer une facture</button>
+                            <button type="button" onclick="deleteQuoteEntry(${idx})" class="text-[#E30613] hover:underline font-bold cursor-pointer">Supprimer</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.deleteQuoteEntry = async function(index) {
+            const target = quotesData[index];
+            if (!target) return;
+            quotesData.splice(index, 1);
+            saveLocalFallbackData();
+            updateCounters();
+            renderQuotesList();
+            try {
+                await saveCloudQuotes(quotesData);
+            } catch (e) {
+                console.warn('Erreur suppression devis Supabase:', e);
+            }
+        };
+
+        window.convertQuoteToInvoice = function(index) {
+            const q = quotesData[index];
+            if (!q) return;
+            closeModal('quotes-modal');
+            openInvoicesModal();
+            createNewInvoiceDraft();
+            document.getElementById('inv-client-name').value = q.name || '';
+            document.getElementById('inv-client-address').value = q.city || '';
+            document.getElementById('inv-client-phone').value = q.phone || '';
+            document.getElementById('inv-client-email').value = q.email || '';
+            activeInvoiceLines = [{
+                label: q.service + (q.details ? ' — ' + q.details : ''),
+                qty: 1,
+                unit: 'forfait',
+                price: 0
+            }];
+            renderInvoiceLinesForm();
+            refreshInvoicePreview();
+        };
+
+        window.openInvoicesModal = function() {
+            populateInvoiceDropdowns();
+            if (!document.getElementById('inv-num').value) {
+                createNewInvoiceDraft();
+            } else {
+                refreshInvoicePreview();
+            }
+            switchInvoiceView('editor');
+            openModal('invoices-modal');
+        };
+
+        window.switchInvoiceView = function(view) {
+            const editorPanel = document.getElementById('invoice-editor-panel');
+            const historyPanel = document.getElementById('invoice-history-panel');
+            const tabEd = document.getElementById('tab-invoice-editor');
+            const tabHist = document.getElementById('tab-invoice-history');
+
+            if (view === 'history') {
+                editorPanel.classList.add('hidden');
+                historyPanel.classList.remove('hidden');
+                tabHist.className = 'bg-[#0095D9] text-white px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer';
+                tabEd.className = 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer';
+                renderInvoiceHistoryList();
+            } else {
+                historyPanel.classList.add('hidden');
+                editorPanel.classList.remove('hidden');
+                tabEd.className = 'bg-[#0095D9] text-white px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer';
+                tabHist.className = 'bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer';
+                refreshInvoicePreview();
+            }
+        };
+
+        function populateInvoiceDropdowns() {
+            const quoteSel = document.getElementById('inv-from-quote');
+            quoteSel.innerHTML = '<option value="">Importer d\'un devis...</option>';
+            quotesData.forEach((q, i) => {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.textContent = `${q.name} (${String(q.service || '').slice(0, 24)}...)`;
+                quoteSel.appendChild(opt);
+            });
+
+            const catSel = document.getElementById('inv-catalog-select');
+            catSel.innerHTML = '<option value="">+ Prestation...</option>';
+            siteState.services.forEach(srv => {
+                const opt = document.createElement('option');
+                opt.value = srv.title;
+                opt.textContent = srv.title;
+                catSel.appendChild(opt);
+            });
+        }
+
+        window.importClientFromQuote = function(idxStr) {
+            if (idxStr === '') return;
+            const q = quotesData[Number(idxStr)];
+            if (!q) return;
+            document.getElementById('inv-client-name').value = q.name || '';
+            document.getElementById('inv-client-address').value = q.city || '';
+            document.getElementById('inv-client-phone').value = q.phone || '';
+            document.getElementById('inv-client-email').value = q.email || '';
+            refreshInvoicePreview();
+        };
+
+        window.createNewInvoiceDraft = function() {
+            const now = new Date();
+            const due = new Date(now.getTime() + 14 * 86400000);
+            const year = now.getFullYear();
+            const seq = String(invoicesData.length + 1).padStart(3, '0');
+
+            document.getElementById('invoice-record-id').value = '';
+            document.getElementById('inv-num').value = `FAC-${year}-${seq}`;
+            document.getElementById('inv-date').value = now.toISOString().split('T')[0];
+            document.getElementById('inv-due').value = due.toISOString().split('T')[0];
+            document.getElementById('inv-status').value = 'En attente de règlement';
+            document.getElementById('inv-tva').value = '10';
+            document.getElementById('inv-client-name').value = '';
+            document.getElementById('inv-client-address').value = '';
+            document.getElementById('inv-client-phone').value = '';
+            document.getElementById('inv-client-email').value = '';
+            document.getElementById('inv-deposit').value = '0';
+            document.getElementById('inv-payment').value = 'Virement bancaire';
+            document.getElementById('inv-notes').value = 'Garantie décennale et responsabilité civile professionnelle. Merci pour votre confiance.';
+
+            activeInvoiceLines = [
+                {
+                    label: 'Fabrication sur mesure et fourniture porte / fenêtre PVC ou Aluminium (délai 2 semaines)',
+                    qty: 1,
+                    unit: 'u',
+                    price: 650
+                }
+            ];
+            renderInvoiceLinesForm();
+            refreshInvoicePreview();
+        };
+
+        window.appendServiceLine = function(labelText) {
+            activeInvoiceLines.push({
+                label: labelText || 'Prestation BTP / Rénovation',
+                qty: 1,
+                unit: 'forfait',
+                price: 0
+            });
+            renderInvoiceLinesForm();
+            refreshInvoicePreview();
+        };
+
+        window.removeInvoiceLine = function(index) {
+            if (activeInvoiceLines.length <= 1) return;
+            activeInvoiceLines.splice(index, 1);
+            renderInvoiceLinesForm();
+            refreshInvoicePreview();
+        };
+
+        window.updateInvoiceLineField = function(index, field, rawVal) {
+            if (!activeInvoiceLines[index]) return;
+            if (field === 'qty' || field === 'price') {
+                activeInvoiceLines[index][field] = parseFloat(rawVal) || 0;
+            } else {
+                activeInvoiceLines[index][field] = rawVal;
+            }
+            refreshInvoicePreview();
+        };
+
+        function renderInvoiceLinesForm() {
+            const list = document.getElementById('inv-lines-list');
+            list.innerHTML = '';
+
+            activeInvoiceLines.forEach((line, idx) => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2';
+                row.innerHTML = `
+                    <div class="flex items-center gap-1.5">
+                        <input type="text" aria-label="Description de la ligne ${idx + 1}" value="${escapeHtml(line.label)}" oninput="updateInvoiceLineField(${idx}, 'label', this.value)" placeholder="Description de la prestation" class="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                        ${activeInvoiceLines.length > 1 ? `<button type="button" onclick="removeInvoiceLine(${idx})" class="text-[#E30613] font-bold px-2 py-1 text-sm cursor-pointer" title="Supprimer la ligne">&times;</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Quantité</label>
+                            <input type="number" min="0" step="0.1" value="${line.qty}" oninput="updateInvoiceLineField(${idx}, 'qty', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Unité</label>
+                            <select aria-label="Unité ligne ${idx + 1}" onchange="updateInvoiceLineField(${idx}, 'unit', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+                                <option value="forfait" ${line.unit === 'forfait' ? 'selected' : ''}>forfait</option>
+                                <option value="u" ${line.unit === 'u' ? 'selected' : ''}>unité</option>
+                                <option value="m²" ${line.unit === 'm²' ? 'selected' : ''}>m²</option>
+                                <option value="ml" ${line.unit === 'ml' ? 'selected' : ''}>ml</option>
+                                <option value="h" ${line.unit === 'h' ? 'selected' : ''}>heure</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-500">Prix U. HT (€)</label>
+                            <input type="number" min="0" step="0.01" value="${line.price}" oninput="updateInvoiceLineField(${idx}, 'price', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">
+                        </div>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function formatEuro(amount) {
+            return Number(amount || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function formatDateFr(iso) {
+            if (!iso) return '—';
+            const parts = iso.split('-');
+            if (parts.length !== 3) return iso;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        window.refreshInvoicePreview = function() {
+            const c = siteState.contact;
+            const logoHost = document.getElementById('invoice-preview-logo');
+            logoHost.innerHTML = '';
+            logoHost.appendChild(buildLogoNode('h-11'));
+
+            document.getElementById('prev-co-address').textContent = c.address;
+            document.getElementById('prev-co-phone').textContent = c.phone;
+            document.getElementById('prev-co-email').textContent = c.email;
+            document.getElementById('prev-co-siren').textContent = c.siren;
+            document.getElementById('prev-foot-siren').textContent = c.siren;
+            document.getElementById('prev-foot-legal').textContent = `${c.address} • Tél : ${c.phone} • ${c.email}`;
+
+            document.getElementById('prev-inv-num').textContent = document.getElementById('inv-num').value || 'FAC-2026-001';
+            document.getElementById('prev-inv-date').textContent = formatDateFr(document.getElementById('inv-date').value);
+            document.getElementById('prev-inv-due').textContent = formatDateFr(document.getElementById('inv-due').value);
+
+            const status = document.getElementById('inv-status').value;
+            const statusEl = document.getElementById('prev-inv-status');
+            statusEl.textContent = status;
+            if (status === 'Payée') {
+                statusEl.className = 'inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+            } else if (status === 'Acompte versé') {
+                statusEl.className = 'inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800';
+            } else {
+                statusEl.className = 'inline-block mt-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+
+            const cliName = document.getElementById('inv-client-name').value.trim() || 'Nom du client';
+            const cliAddr = document.getElementById('inv-client-address').value.trim() || 'Adresse du chantier / client';
+            const cliPhone = document.getElementById('inv-client-phone').value.trim();
+            const cliEmail = document.getElementById('inv-client-email').value.trim();
+
+            document.getElementById('prev-cli-name').textContent = cliName;
+            document.getElementById('prev-cli-address').textContent = cliAddr;
+            document.getElementById('prev-cli-contact').textContent = [cliPhone, cliEmail].filter(Boolean).join(' • ');
+
+            const tbody = document.getElementById('prev-inv-rows');
+            tbody.innerHTML = '';
+            let totalHT = 0;
+
+            activeInvoiceLines.forEach(line => {
+                const lineTotal = (Number(line.qty) || 0) * (Number(line.price) || 0);
+                totalHT += lineTotal;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-3.5 font-medium text-slate-800">${escapeHtml(line.label)}</td>
+                    <td class="py-3 px-2.5 text-center">${line.qty}</td>
+                    <td class="py-3 px-2.5 text-center text-slate-500">${escapeHtml(line.unit)}</td>
+                    <td class="py-3 px-3 text-right">${formatEuro(line.price)}</td>
+                    <td class="py-3 px-3.5 text-right font-bold text-slate-900">${formatEuro(lineTotal)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const tvaRate = parseFloat(document.getElementById('inv-tva').value) || 0;
+            const totalTVA = totalHT * (tvaRate / 100);
+            const totalTTC = totalHT + totalTVA;
+            const deposit = parseFloat(document.getElementById('inv-deposit').value) || 0;
+            const netToPay = Math.max(0, totalTTC - deposit);
+
+            document.getElementById('prev-sum-ht').textContent = formatEuro(totalHT);
+            document.getElementById('prev-sum-tva-rate').textContent = String(tvaRate).replace('.', ',');
+            document.getElementById('prev-sum-tva').textContent = formatEuro(totalTVA);
+            document.getElementById('prev-sum-ttc').textContent = formatEuro(totalTTC);
+
+            const depRow = document.getElementById('prev-sum-deposit-row');
+            if (deposit > 0) {
+                depRow.classList.remove('hidden');
+                document.getElementById('prev-sum-deposit').textContent = '- ' + formatEuro(deposit);
+            } else {
+                depRow.classList.add('hidden');
+            }
+
+            document.getElementById('prev-sum-net').textContent = formatEuro(netToPay);
+            document.getElementById('prev-inv-payment').textContent = document.getElementById('inv-payment').value;
+            document.getElementById('prev-inv-notes').textContent = document.getElementById('inv-notes').value;
+            document.getElementById('prev-inv-tva-note').textContent =
+                tvaRate === 0
+                    ? 'TVA non applicable, art. 293 B du CGI.'
+                    : `TVA applicable au taux de ${String(tvaRate).replace('.', ',')}% incluse dans le montant TTC.`;
+        };
+
+        window.saveInvoiceToHistory = function() {
+            const clientName = document.getElementById('inv-client-name').value.trim();
+            if (!clientName) {
+                showToast('Veuillez saisir le nom du client avant d\'enregistrer.');
+                return;
+            }
+
+            const existingId = document.getElementById('invoice-record-id').value;
+            const tvaRate = parseFloat(document.getElementById('inv-tva').value) || 0;
+            const totalHT = activeInvoiceLines.reduce((sum, l) => sum + ((Number(l.qty) || 0) * (Number(l.price) || 0)), 0);
+            const totalTTC = totalHT * (1 + tvaRate / 100);
+            const docKey = existingId || ('inv-' + Date.now());
+
+            const record = {
+                id: docKey,
+                updatedAt: Date.now(),
+                num: document.getElementById('inv-num').value.trim(),
+                date: document.getElementById('inv-date').value,
+                due: document.getElementById('inv-due').value,
+                status: document.getElementById('inv-status').value,
+                tva: tvaRate,
+                clientName,
+                clientAddress: document.getElementById('inv-client-address').value.trim(),
+                clientPhone: document.getElementById('inv-client-phone').value.trim(),
+                clientEmail: document.getElementById('inv-client-email').value.trim(),
+                deposit: parseFloat(document.getElementById('inv-deposit').value) || 0,
+                payment: document.getElementById('inv-payment').value,
+                notes: document.getElementById('inv-notes').value,
+                lines: JSON.parse(JSON.stringify(activeInvoiceLines)),
+                totalTTC
+            };
+
+            const existingIdx = invoicesData.findIndex(i => i.id === docKey);
+            if (existingIdx >= 0) {
+                invoicesData[existingIdx] = record;
+            } else {
+                invoicesData.unshift(record);
+            }
+            saveLocalFallbackData();
+            updateCounters();
+
+            document.getElementById('invoice-record-id').value = record.id;
+            showToast(`Facture ${record.num} enregistrée avec succès !`);
+        };
+
+        window.printCurrentInvoice = function() {
+            refreshInvoicePreview();
+            window.print();
+        };
+
+        function renderInvoiceHistoryList() {
+            const list = document.getElementById('invoice-history-list');
+            list.innerHTML = '';
+
+            if (invoicesData.length === 0) {
+                list.innerHTML = '<p class="text-sm text-slate-500 text-center py-8 bg-white rounded-xl border border-slate-200">Aucune facture enregistrée pour le moment.</p>';
+                return;
+            }
+
+            invoicesData.forEach((inv, idx) => {
+                const row = document.createElement('div');
+                row.className = 'bg-white p-4 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-sm';
+                row.innerHTML = `
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono font-extrabold text-sm text-[#0095D9]">${escapeHtml(inv.num)}</span>
+                            <span class="text-xs font-bold text-slate-900">${escapeHtml(inv.clientName)}</span>
+                            <span class="text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-semibold">${escapeHtml(inv.status)}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">Date : ${formatDateFr(inv.date)} • Montant TTC : <strong class="text-slate-900">${formatEuro(inv.totalTTC)}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="loadSavedInvoice(${idx})" class="bg-[#0095D9] text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Ouvrir / PDF</button>
+                        <button type="button" onclick="deleteSavedInvoice(${idx})" class="bg-red-50 text-[#E30613] text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">Supprimer</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        window.loadSavedInvoice = function(index) {
+            const inv = invoicesData[index];
+            if (!inv) return;
+            document.getElementById('invoice-record-id').value = inv.id;
+            document.getElementById('inv-num').value = inv.num;
+            document.getElementById('inv-date').value = inv.date;
+            document.getElementById('inv-due').value = inv.due;
+            document.getElementById('inv-status').value = inv.status;
+            document.getElementById('inv-tva').value = String(inv.tva);
+            document.getElementById('inv-client-name').value = inv.clientName;
+            document.getElementById('inv-client-address').value = inv.clientAddress;
+            document.getElementById('inv-client-phone').value = inv.clientPhone;
+            document.getElementById('inv-client-email').value = inv.clientEmail;
+            document.getElementById('inv-deposit').value = inv.deposit || 0;
+            document.getElementById('inv-payment').value = inv.payment;
+            document.getElementById('inv-notes').value = inv.notes;
+            activeInvoiceLines = JSON.parse(JSON.stringify(inv.lines || []));
+            renderInvoiceLinesForm();
+            switchInvoiceView('editor');
+        };
+
+        window.deleteSavedInvoice = function(index) {
+            const target = invoicesData[index];
+            if (!target) return;
+            invoicesData.splice(index, 1);
+            saveLocalFallbackData();
+            updateCounters();
+            renderInvoiceHistoryList();
+            showToast('Facture supprimée.');
+        };
+
+        window.openModal = function(id) {
+            document.getElementById(id).classList.remove('hidden');
+        };
+
+        window.closeModal = function(id) {
+            document.getElementById(id).classList.add('hidden');
+        };
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            banner.textContent = message;
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
